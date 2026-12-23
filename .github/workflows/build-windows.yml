@@ -1,21 +1,27 @@
 name: Release Windows app
 # Push a tag like v1.0.1 -> builds the installer and publishes it as a GitHub Release.
 # Installed copies of the app find it there and update themselves.
+# The tag must match "version" in package.json.
 on:
   push:
     tags: ['v*']
-  workflow_dispatch:
 permissions:
   contents: write
 jobs:
   release:
     runs-on: windows-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - run: npm ci
+      - name: Create the release (as a draft until the files are uploaded)
+        shell: bash
+        run: gh release view "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" --draft --title "Shop Profit Manager ${GITHUB_REF_NAME#v}" --notes "Download Shop-Profit-Manager-Setup-${GITHUB_REF_NAME#v}.exe below and run it. Installed copies update by themselves."
       - run: npx electron-builder --win nsis --x64 --publish always
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Make the release live
+        shell: bash
+        run: gh release edit "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" --draft=false --latest
