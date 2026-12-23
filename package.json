@@ -1,0 +1,67 @@
+{
+  "name": "shop-profit-manager",
+  "productName": "Shop Profit Manager",
+  "version": "1.0.0",
+  "description": "Simple shop sales and profit manager (Urdu / English)",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis --x64",
+    "dist:win32": "electron-builder --win nsis --ia32",
+    "postinstall": "node scripts/copy-fonts.js",
+    "release": "electron-builder --win nsis --x64 --publish always"
+  },
+  "devDependencies": {
+    "@fontsource/instrument-sans": "5.3.1",
+    "@fontsource/noto-nastaliq-urdu": "5.3.1",
+    "@fontsource/sofia-sans-condensed": "5.3.1",
+    "electron": "45.8.1",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "com.shopprofit.manager",
+    "productName": "Shop Profit Manager",
+    "files": [
+      "main.js",
+      "preload.js",
+      "app/**/*",
+      "package.json"
+    ],
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png",
+      "artifactName": "Shop-Profit-Manager-Setup-${version}.exe"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Shop Profit Manager",
+      "deleteAppDataOnUninstall": false
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "abdulsaboorkhan2214",
+        "repo": "shop-profit-manager",
+        "releaseType": "release"
+      }
+    ]
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11"
+  }
+}
